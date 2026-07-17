@@ -1,0 +1,148 @@
+name: Create draft release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  draft-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Validate tag, package, and manifest versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+
+          const tag = process.env.GITHUB_REF_NAME;
+          if (!/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(tag)) {
+            throw new Error("Release tag must match vX.Y.Z; received " + tag);
+          }
+
+          const version = tag.slice(1);
+          const packageJson = JSON.parse(fs.readFileSync("package.json", "utf8"));
+          const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+
+          if (packageJson.version !== version) {
+            throw new Error("package.json version " + packageJson.version + " does not match " + tag);
+          }
+          if (manifest.version !== version) {
+            throw new Error("manifest.json version " + manifest.version + " does not match " + tag);
+          }
+
+          fs.appendFileSync(process.env.GITHUB_ENV, "VERSION=" + version + "\n");
+          NODE
+
+      - name: Verify source
+        run: npm run verify
+
+      - name: Build release package
+        run: npm run package
+
+      - name: Inspect release ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="release/pure-xiaohongshu-v$VERSION.zip"
+          FILES="$RUNNER_TEMP/pure-xiaohongshu-zip-files.txt"
+          PACKED_MANIFEST="$RUNNER_TEMP/pure-xiaohongshu-manifest.json"
+
+          test -f "$ZIP"
+          unzip -Z1 "$ZIP" > "$FILES"
+
+          if [ "$(grep -xc 'manifest.json' "$FILES")" -ne 1 ] || \
+             [ "$(grep -Ec '(^|/)manifest\.json$' "$FILES")" -ne 1 ]; then
+            echo "ZIP must contain exactly one manifest.json at its root." >&2
+            exit 1
+          fi
+
+          if grep -Eq '(^/|(^|/)\.\.(/|$)|\\)' "$FILES"; then
+            echo "ZIP contains an unsafe path." >&2
+            exit 1
+          fi
+
+          if grep -Eiq '(^|/)(_metadata|\.git|node_modules|\.codex|\.agents|\.impeccable|key|keys)(/|$)|(^|/)\.env($|\.)|(^|/)[^/]*\.(pem|key|crx|zip)$' "$FILES"; then
+            echo "ZIP contains a forbidden identity, secret, build, or local-state file." >&2
+            exit 1
+          fi
+
+          unzip -p "$ZIP" manifest.json > "$PACKED_MANIFEST"
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+
+          const manifest = JSON.parse(
+            fs.readFileSync(process.env.RUNNER_TEMP + "/pure-xiaohongshu-manifest.json", "utf8")
+          );
+          const forbiddenIdentityFields = ["key", "update_url"];
+
+          for (const field of forbiddenIdentityFields) {
+            if (Object.prototype.hasOwnProperty.call(manifest, field)) {
+              throw new Error("Packaged manifest contains forbidden identity field: " + field);
+            }
+          }
+
+          if (manifest.version !== process.env.VERSION) {
+            throw new Error(
+              "Packaged manifest version " + manifest.version + " does not match " + process.env.VERSION
+            );
+          }
+          NODE
+
+      - name: Generate checksum
+        id: checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP_NAME="pure-xiaohongshu-v$VERSION.zip"
+          (
+            cd release
+            sha256sum "$ZIP_NAME"
+          ) > SHA256SUMS.txt
+          HASH="$(cut -d ' ' -f 1 SHA256SUMS.txt)"
+          echo "sha256=$HASH" >> "$GITHUB_OUTPUT"
+          cat SHA256SUMS.txt
+
+      - name: Create draft GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="release/pure-xiaohongshu-v$VERSION.zip"
+          gh release create "$GITHUB_REF_NAME" \
+            "$ZIP" \
+            SHA256SUMS.txt \
+            --draft \
+            --verify-tag \
+            --title "Pure Xiaohongshu $GITHUB_REF_NAME" \
+            --generate-notes
+
+      - name: Summarize candidate
+        shell: bash
+        run: |
+          {
+            echo "## Draft release candidate"
+            echo
+            echo "- Tag: $GITHUB_REF_NAME"
+            echo "- Asset: pure-xiaohongshu-v$VERSION.zip"
+            echo "- SHA-256: ${{ steps.checksum.outputs.sha256 }}"
+            echo "- State: draft only; nothing was published"
+          } >> "$GITHUB_STEP_SUMMARY"

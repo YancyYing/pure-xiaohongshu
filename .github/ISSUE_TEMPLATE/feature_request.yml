@@ -1,0 +1,44 @@
+name: Feature request
+description: Propose a focused improvement that fits the extension’s single purpose.
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pure Xiaohongshu stays browser-side, reversible, privacy-preserving, and narrowly focused on reducing web-interface distractions. Requests that require data collection, remote code, account automation, or broader site access are out of scope.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What focused browsing problem are you trying to solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: Describe the user-visible result, not an implementation.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: How do you handle this today?
+
+  - type: checkboxes
+    id: boundaries
+    attributes:
+      label: Product boundaries
+      options:
+        - label: The change can remain browser-side and reversible.
+          required: true
+        - label: The change does not require remote code, analytics, ads, or data collection.
+          required: true
+        - label: The request does not imply official affiliation with Xiaohongshu.
+          required: true

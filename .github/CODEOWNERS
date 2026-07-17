@@ -1,0 +1,10 @@
+# Default review owner
+* @BeiningYing
+
+# Public policy, release, and long-term context
+/README.md @BeiningYing
+/PRIVACY.md @BeiningYing
+/SECURITY.md @BeiningYing
+/.github/ @BeiningYing
+/docs/context/ @BeiningYing
+/docs/store/ @BeiningYing

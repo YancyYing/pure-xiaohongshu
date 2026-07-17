@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=380, initial-scale=1">
+    <title>纯净书：干净的小红书</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="app" id="app" data-language="zh" data-theme="light">
+      <section class="control-panel" aria-labelledby="product-title">
+      <header class="app-header">
+        <div class="brand-lockup">
+          <img class="brand-icon" src="../../assets/brand/logo-popup.png" alt="" width="58" height="30" aria-hidden="true">
+          <div class="brand-copy bilingual-copy" data-copy-zh="纯净书：干净的小红书" data-copy-en="Pure Xiaohongshu">
+            <h1 class="copy-primary" id="product-title" lang="zh-CN">纯净书：干净的小红书</h1>
+            <p class="copy-secondary" lang="en">Pure Xiaohongshu</p>
+          </div>
+        </div>
+
+        <div class="header-actions" role="group" aria-label="外观与语言 / Appearance and language">
+          <button class="header-action theme-toggle" id="theme-toggle" type="button" data-target-theme="dark" aria-label="切换到深色模式" title="切换到深色模式">
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.2 15.2A8.4 8.4 0 0 1 8.8 3.8 8.7 8.7 0 1 0 20.2 15.2Z"></path>
+            </svg>
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.5"></circle>
+              <path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"></path>
+            </svg>
+          </button>
+          <button class="header-action language-toggle" id="language-toggle" type="button" data-target-language="en" aria-label="切换到英文" title="切换到英文">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5"></circle>
+              <path d="M3.8 12h16.4M12 3.5c2.1 2.3 3.2 5.1 3.2 8.5S14.1 18.2 12 20.5M12 3.5C9.9 5.8 8.8 8.6 8.8 12s1.1 6.2 3.2 8.5"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="settings-content" aria-label="清理选项 / Cleanup options">
+        <section class="settings-group" data-group="home" aria-labelledby="group-home-title">
+          <div class="group-heading bilingual-copy" id="group-home-title" data-copy-zh="主页" data-copy-en="Home">
+            <h2 class="copy-primary" lang="zh-CN">主页</h2>
+            <p class="copy-secondary" lang="en">Home</p>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label bilingual-copy" id="label-hideHomeFeed" data-copy-zh="主页推荐内容隐藏" data-copy-en="Hide home recommendations">
+              <span class="copy-primary" lang="zh-CN">主页推荐内容隐藏</span>
+              <span class="copy-secondary" lang="en">Hide home recommendations</span>
+            </div>
+            <button class="setting-switch" type="button" role="switch" aria-checked="true" aria-labelledby="label-hideHomeFeed" data-setting="hideHomeFeed">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label bilingual-copy" id="label-hideGlobalImages" data-copy-zh="全局图片隐藏" data-copy-en="Hide all images">
+              <span class="copy-primary" lang="zh-CN">全局图片隐藏</span>
+              <span class="copy-secondary" lang="en">Hide all images</span>
+            </div>
+            <button class="setting-switch" type="button" role="switch" aria-checked="false" aria-labelledby="label-hideGlobalImages" data-setting="hideGlobalImages">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="settings-group" data-group="sidebar" aria-labelledby="group-sidebar-title">
+          <div class="group-heading bilingual-copy" id="group-sidebar-title" data-copy-zh="边栏" data-copy-en="Sidebar">
+            <h2 class="copy-primary" lang="zh-CN">边栏</h2>
+            <p class="copy-secondary" lang="en">Sidebar</p>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label bilingual-copy" id="label-hideDiandianSidebar" data-copy-zh="点点 AI 隐藏" data-copy-en="Hide Diandian AI">
+              <span class="copy-primary" lang="zh-CN">点点 AI 隐藏</span>
+              <span class="copy-secondary" lang="en">Hide Diandian AI</span>
+            </div>
+            <button class="setting-switch" type="button" role="switch" aria-checked="true" aria-labelledby="label-hideDiandianSidebar" data-setting="hideDiandianSidebar">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label bilingual-copy" id="label-hideRedVideoSidebar" data-copy-zh="RED 短视频隐藏" data-copy-en="Hide RED videos">
+              <span class="copy-primary" lang="zh-CN">RED 短视频隐藏</span>
+              <span class="copy-secondary" lang="en">Hide RED videos</span>
+            </div>
+            <button class="setting-switch" type="button" role="switch" aria-checked="true" aria-labelledby="label-hideRedVideoSidebar" data-setting="hideRedVideoSidebar">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label bilingual-copy" id="label-hideLiveSidebar" data-copy-zh="直播入口隐藏" data-copy-en="Hide Live">
+              <span class="copy-primary" lang="zh-CN">直播入口隐藏</span>
+              <span class="copy-secondary" lang="en">Hide Live</span>
+            </div>
+            <button class="setting-switch" type="button" role="switch" aria-checked="true" aria-labelledby="label-hideLiveSidebar" data-setting="hideLiveSidebar">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label bilingual-copy" id="label-hideMessagesSidebar" data-copy-zh="消息入口隐藏" data-copy-en="Hide Messages">
+              <span class="copy-primary" lang="zh-CN">消息入口隐藏</span>
+              <span class="copy-secondary" lang="en">Hide Messages</span>
+            </div>
+            <button class="setting-switch" type="button" role="switch" aria-checked="true" aria-labelledby="label-hideMessagesSidebar" data-setting="hideMessagesSidebar">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label bilingual-copy" id="label-hideAccountAvatar" data-copy-zh="隐藏账号头像" data-copy-en="Hide account avatar only">
+              <span class="copy-primary" lang="zh-CN">隐藏账号头像</span>
+              <span class="copy-secondary" lang="en">Hide account avatar only</span>
+            </div>
+            <button class="setting-switch" type="button" role="switch" aria-checked="true" aria-labelledby="label-hideAccountAvatar" data-setting="hideAccountAvatar">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="settings-group" data-group="search" aria-labelledby="group-search-title">
+          <div class="group-heading bilingual-copy" id="group-search-title" data-copy-zh="搜索框屏蔽" data-copy-en="Search blocking">
+            <h2 class="copy-primary" lang="zh-CN">搜索框屏蔽</h2>
+            <p class="copy-secondary" lang="en">Search blocking</p>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label bilingual-copy" id="label-hideSearchDiscovery" data-copy-zh="搜索发现隐藏" data-copy-en="Hide search discovery">
+              <span class="copy-primary" lang="zh-CN">搜索发现隐藏</span>
+              <span class="copy-secondary" lang="en">Hide search discovery</span>
+            </div>
+            <button class="setting-switch" type="button" role="switch" aria-checked="true" aria-labelledby="label-hideSearchDiscovery" data-setting="hideSearchDiscovery">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label bilingual-copy" id="label-hideSuggestedSearches" data-copy-zh="猜你想看隐藏" data-copy-en="Hide suggested searches">
+              <span class="copy-primary" lang="zh-CN">猜你想看隐藏</span>
+              <span class="copy-secondary" lang="en">Hide suggested searches</span>
+            </div>
+            <button class="setting-switch" type="button" role="switch" aria-checked="true" aria-labelledby="label-hideSuggestedSearches" data-setting="hideSuggestedSearches">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label bilingual-copy" id="label-hideSearchHistory" data-copy-zh="历史搜索记录隐藏" data-copy-en="Hide search history">
+              <span class="copy-primary" lang="zh-CN">历史搜索记录隐藏</span>
+              <span class="copy-secondary" lang="en">Hide search history</span>
+            </div>
+            <button class="setting-switch" type="button" role="switch" aria-checked="true" aria-labelledby="label-hideSearchHistory" data-setting="hideSearchHistory">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label bilingual-copy" id="label-hideAskDiandian" data-copy-zh="问点点 AI 隐藏" data-copy-en="Hide Ask Diandian AI">
+              <span class="copy-primary" lang="zh-CN">问点点 AI 隐藏</span>
+              <span class="copy-secondary" lang="en">Hide Ask Diandian AI</span>
+            </div>
+            <button class="setting-switch" type="button" role="switch" aria-checked="true" aria-labelledby="label-hideAskDiandian" data-setting="hideAskDiandian">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <footer class="app-footer" id="popup-footer">
+        <div class="footer-status-row">
+          <div class="status" id="status" role="status" aria-live="polite" data-tone="ready">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="status-text">已就绪 · Ready</span>
+          </div>
+        </div>
+        <div class="footer-meta">
+          <div class="footer-version">
+            <span class="single-copy" data-copy-zh="版本" data-copy-en="Version">版本</span>
+            <span class="version">V1.0.0</span>
+          </div>
+        </div>
+      </footer>
+
+      <section class="support-actions" aria-label="支持项目 / Support the project">
+        <button class="support-card store-review-card" type="button" disabled aria-label="Chrome 应用商店上线后可留下评价">
+          <span class="support-icon review-star" aria-hidden="true">★</span>
+          <span class="support-copy">
+            <strong class="single-copy" data-copy-zh="喜欢纯净书？" data-copy-en="Enjoying Pure Xiaohongshu?">喜欢纯净书？</strong>
+            <span class="single-copy" data-copy-zh="在 Chrome 应用商店留下真实评价，帮助更多人发现它。" data-copy-en="Leave an honest Chrome Web Store review to help others discover it.">在 Chrome 应用商店留下真实评价，帮助更多人发现它。</span>
+          </span>
+          <span class="support-note single-copy" data-copy-zh="上线后开放" data-copy-en="Available after launch">上线后开放</span>
+        </button>
+
+        <a class="support-card github-star-card" href="https://github.com/BeiningYing/pure-xiaohongshu" target="_blank" rel="noreferrer" aria-label="在 GitHub 点亮 Pure Xiaohongshu Star">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.7a9.5 9.5 0 0 0-3 18.5c.5.1.6-.2.6-.5v-1.9c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 0 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.8.9.1-.6.4-1.1.7-1.3-2.2-.3-4.5-1.1-4.5-4.7 0-1 .4-1.9 1-2.6-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.3 9.3 0 0 1 4.9 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.3.1 2.6.7.7 1 1.6 1 2.6 0 3.7-2.2 4.5-4.5 4.7.4.3.7 1 .7 1.9v2.8c0 .4.2.6.7.5A9.5 9.5 0 0 0 12 2.7Z"></path>
+          </svg>
+          <span class="single-copy" data-copy-zh="在 GitHub 点亮 Star" data-copy-en="Star on GitHub">在 GitHub 点亮 Star</span>
+          <span aria-hidden="true">⭐</span>
+        </a>
+      </section>
+      </section>
+    </main>
+
+    <script src="../shared/settings.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

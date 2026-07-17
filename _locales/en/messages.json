@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Pure Xiaohongshu"
+  },
+  "extensionShortName": {
+    "message": "Pure XHS"
+  },
+  "extensionDescription": {
+    "message": "Hide selected home, sidebar, and search distractions for a quieter Xiaohongshu."
+  }
+}

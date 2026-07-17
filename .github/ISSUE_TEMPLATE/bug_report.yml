@@ -1,0 +1,83 @@
+name: Bug report
+description: Report a reproducible problem without sharing private browsing data.
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem. Remove names, account details, private messages, search history, cookies, and other personal data from text and screenshots. For security vulnerabilities, use the private security advisory link instead.
+
+  - type: input
+    id: extension-version
+    attributes:
+      label: Extension version
+      description: Find this in the popup footer or chrome://extensions.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: chrome-version
+    attributes:
+      label: Chrome version
+      placeholder: "Chrome 126"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: language
+    attributes:
+      label: Popup language
+      options:
+        - 中文
+        - English
+        - Both
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: Describe what should have happened.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Describe what happened instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      placeholder: |
+        1. Open a Xiaohongshu page
+        2. Open the extension popup
+        3. Change ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Sanitized diagnostics
+      description: Optional console errors or screenshots with all personal data removed.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I reproduced this with the current release.
+          required: true
+        - label: I removed personal data and account information.
+          required: true
+        - label: This is not a security vulnerability.
+          required: true

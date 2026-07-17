@@ -1,0 +1,14 @@
+Asset: Pure Xiaohongshu primary logo master
+Generator: OpenAI image-2
+Generated: 2026-07-17
+Visible wording: 纯净书
+Design direction: original horizontal red capsule, custom white rounded lettering, transparent safe area
+Shape reference boundary: reference used only for the simple capsule silhouette and red-white contrast; lettering and composition are project-specific
+Background processing: image-2 green-screen output removed with the Codex chroma-key utility before deterministic palette normalization
+Public source: assets/brand/logo-image2-master.png
+Deterministic processor: scripts/build-icons.py
+Normalized brand output: assets/brand/logo.png
+Popup high-density output: assets/brand/logo-popup.png
+Extension outputs: icons/icon16.png, icon32.png, icon48.png, icon128.png
+Brand colors: #ff2442 and #ffffff
+Relationship notice: independent project artwork; not an official Xiaohongshu asset

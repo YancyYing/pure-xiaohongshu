@@ -1,0 +1,49 @@
+# Build and release output
+dist/
+release/
+outputs/
+backups/
+backup/
+*.backup-*/
+*.bak
+coverage/
+.cache/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+
+# Dependencies
+node_modules/
+
+# Packaged extensions and signing material
+*.zip
+*.crx
+*.pem
+*.key
+*.p12
+*.pfx
+key/
+keys/
+
+# Local configuration and logs
+.env*
+*.log
+
+# Editors and operating systems
+.vscode/
+.idea/
+.history/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Local agent and design-tool state
+.codex/
+.agents/
+.impeccable/
+.claude/
+.cursor/
+.continue/
+.workbuddy/
+.aider*

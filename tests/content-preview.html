@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pure Xiaohongshu content-rule preview</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #f5f5f7;
+        color: #202124;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; }
+      button, input { font: inherit; }
+
+      .preview-layout {
+        display: grid;
+        min-height: 100vh;
+        grid-template-columns: minmax(250px, 310px) 1fr;
+      }
+
+      .preview-controls {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow: auto;
+        padding: 24px;
+        border-right: 1px solid #dedfe3;
+        background: #ffffff;
+      }
+
+      .preview-controls h1 { margin: 0; color: #9f1028; font-size: 20px; }
+      .preview-controls p { color: #5c6068; font-size: 13px; }
+      .route-buttons { display: flex; gap: 8px; margin: 16px 0; }
+      .route-button {
+        min-height: 44px;
+        padding: 0 12px;
+        border: 1px solid #c9cbd1;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #202124;
+        cursor: pointer;
+      }
+      .route-button[aria-pressed="true"] { border-color: #ff2442; color: #9f1028; }
+
+      .preview-toggle {
+        display: flex;
+        min-height: 44px;
+        align-items: center;
+        gap: 10px;
+        border-top: 1px solid #ececef;
+        font-size: 12px;
+      }
+      .preview-toggle input { width: 20px; height: 20px; accent-color: #ff2442; }
+
+      .mock-page { padding: 28px; }
+      .mock-page > h2 { margin: 0 0 18px; font-size: 18px; }
+      .mock-grid { display: grid; gap: 16px; grid-template-columns: minmax(180px, 240px) 1fr; }
+      .mock-panel {
+        padding: 16px;
+        border: 1px solid #dedfe3;
+        border-radius: 14px;
+        background: #ffffff;
+      }
+      .mock-panel h3 { margin: 0 0 12px; font-size: 14px; }
+      .side-bar { display: flex; flex-direction: column; gap: 8px; }
+      .side-bar a {
+        display: flex;
+        min-height: 44px;
+        align-items: center;
+        gap: 8px;
+        padding: 0 10px;
+        border-radius: 8px;
+        background: #f5f5f7;
+        color: #202124;
+        text-decoration: none;
+      }
+      .reds-avatar { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; background: #ffccd4; }
+      .search-region, .search-area, .search-area-in-header, .search-box-in-content, .input-box { margin-top: 8px; }
+      #search-input, #search-input-in-feeds { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid #c9cbd1; border-radius: 8px; }
+      .wendian-btn { min-height: 44px; margin-top: 8px; border: 0; border-radius: 8px; background: #ff2442; color: #ffffff; }
+      .suggestion-section, .sug-box, .history-section, .search-history, .history-list { margin-top: 8px; padding: 10px; background: #f5f5f7; }
+      .feeds-container, .reds-sticky-box, .channel-container { margin-top: 10px; padding: 14px; border: 1px solid #dedfe3; border-radius: 10px; }
+      .media-sample { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+      .media-sample img, .background-image-sample { width: 96px; height: 64px; border-radius: 8px; }
+      .background-image-sample { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='64'%3E%3Crect width='96' height='64' fill='%23ffccd4'/%3E%3C/svg%3E"); }
+
+      @media (max-width: 760px) {
+        .preview-layout { grid-template-columns: 1fr; }
+        .preview-controls { position: static; height: auto; border-right: 0; border-bottom: 1px solid #dedfe3; }
+        .mock-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preview-layout">
+      <aside class="preview-controls">
+        <h1>内容规则预览</h1>
+        <p>Content-rule preview. 切换选项即可检查每条独立样式；路由按钮验证主页限定规则。</p>
+        <div class="route-buttons" role="group" aria-label="模拟路由">
+          <button class="route-button" type="button" data-route="/explore" aria-pressed="true">/explore</button>
+          <button class="route-button" type="button" data-route="/search_result" aria-pressed="false">/search_result</button>
+        </div>
+        <label class="preview-toggle"><input type="checkbox" data-setting="hideHomeFeed" checked>hideHomeFeed</label>
+        <label class="preview-toggle"><input type="checkbox" data-setting="hideGlobalImages">hideGlobalImages</label>
+        <label class="preview-toggle"><input type="checkbox" data-setting="hideDiandianSidebar" checked>hideDiandianSidebar</label>
+        <label class="preview-toggle"><input type="checkbox" data-setting="hideRedVideoSidebar" checked>hideRedVideoSidebar</label>
+        <label class="preview-toggle"><input type="checkbox" data-setting="hideLiveSidebar" checked>hideLiveSidebar</label>
+        <label class="preview-toggle"><input type="checkbox" data-setting="hideMessagesSidebar" checked>hideMessagesSidebar</label>
+        <label class="preview-toggle"><input type="checkbox" data-setting="hideAccountAvatar" checked>hideAccountAvatar</label>
+        <label class="preview-toggle"><input type="checkbox" data-setting="hideSearchDiscovery" checked>hideSearchDiscovery</label>
+        <label class="preview-toggle"><input type="checkbox" data-setting="hideSuggestedSearches" checked>hideSuggestedSearches</label>
+        <label class="preview-toggle"><input type="checkbox" data-setting="hideSearchHistory" checked>hideSearchHistory</label>
+        <label class="preview-toggle"><input type="checkbox" data-setting="hideAskDiandian" checked>hideAskDiandian</label>
+      </aside>
+
+      <main class="mock-page">
+        <h2>Mock Xiaohongshu DOM surface</h2>
+        <div class="mock-grid">
+          <section class="mock-panel">
+            <h3>边栏 / Sidebar</h3>
+            <nav class="side-bar">
+              <a href="/ai_chat">点点 AI</a>
+              <a href="/red_video">RED 短视频</a>
+              <a href="/livelist">直播</a>
+              <a href="/notification">消息</a>
+              <div class="user side-bar-component">
+                <div>
+                  <a class="link-wrapper" href="/user/profile"><span class="reds-avatar">我</span><span>我的</span></a>
+                </div>
+              </div>
+            </nav>
+          </section>
+
+          <div>
+            <section class="mock-panel">
+              <h3>主页 / Home</h3>
+              <div class="feeds-container" id="exploreFeeds">.feeds-container#exploreFeeds</div>
+              <div class="reds-sticky-box">.reds-sticky-box</div>
+              <div class="channel-container">.channel-container</div>
+              <div class="media-sample">
+                <img alt="测试图片" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='64'%3E%3Crect width='96' height='64' fill='%23ff2442'/%3E%3C/svg%3E">
+                <div class="background-image-sample" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2264%22%3E%3Crect width=%2296%22 height=%2264%22 fill=%22%23ffccd4%22/%3E%3C/svg%3E')"></div>
+              </div>
+            </section>
+
+            <section class="mock-panel" style="margin-top: 16px">
+              <h3>搜索框屏蔽 / Search blocking</h3>
+              <div class="search-region">
+                <input id="search-input" placeholder="搜索发现：夏日摄影">
+                <button class="wendian-btn" type="button">问点点</button>
+              </div>
+              <input id="search-input-in-feeds" placeholder="搜索发现：城市漫步">
+              <div class="ai-dropdown-panel">
+                <div class="suggestion-section">.suggestion-section</div>
+                <div class="history-section">.history-section</div>
+                <button class="wendian-btn" type="button">dropdown .wendian-btn</button>
+              </div>
+              <div class="sug-box">.sug-box</div>
+              <div class="search-history">.search-history</div>
+              <div class="history-list">.history-list</div>
+              <div class="search-area"><button class="wendian-btn" type="button">search-area</button></div>
+              <div class="search-area-in-header"><button class="wendian-btn" type="button">search-area-in-header</button></div>
+              <div class="search-box-in-content"><button class="wendian-btn" type="button">search-box-in-content</button></div>
+              <div class="input-box"><button class="wendian-btn" type="button">input-box</button></div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="/src/shared/settings.js"></script>
+    <script src="/src/content/rules.js"></script>
+    <script src="/src/content/main.js"></script>
+    <script src="/tests/content-preview.js"></script>
+  </body>
+</html>
