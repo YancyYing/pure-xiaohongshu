@@ -4,16 +4,17 @@
 
 | 项目 | 当前事实 |
 | --- | --- |
-| 更新日期 | 2026-07-18 |
+| 更新日期 | 2026-07-27 |
 | 产品版本 | 1.0.0 |
 | 产品名称 | 中文：纯净书：干净的小红书；英文：Pure Xiaohongshu |
-| 当前阶段 | 独立公开发布材料就绪，Chrome Web Store 待提交 |
+| 当前阶段 | v1.0.0 Draft Release 已创建并完成回下载校验，等待人工确认公开；Chrome Web Store 待提交 |
 | 单一用途 | 减少小红书网页版的信息流与界面干扰，让搜索、浏览与账号入口更清爽、可控 |
+| 对外短描述 | 强调更安静、更有目的性的小红书网页版体验；中文 / English 是功能，不作为 GitHub About 的核心定位 |
 | 运行边界 | MV3；静态站点匹配；<code>chrome.storage.sync</code>；扩展无服务器且不向开发者或第三方传输；Chrome 可按用户设置同步偏好 |
 | 功能口径 | 3 组、11 个实时开关；地球按钮切换中文 / English 层级；月亮 / 太阳按钮从按钮内触发点以面板边界同心圆揭示并保存 popup 明暗主题，键盘操作回退按钮中心；首页排布可恢复；可只隐藏账号头像并保留“我”入口和点击能力 |
 | 视觉口径 | image-2 原创横向胶囊“纯净书”字标；品牌稳态红统一为 <code>#FF2442</code>；标题、3 张独立圆角设置卡、白底状态 / 版本卡及支持项目操作位于同一滚动文档，左右与组件间保留舒适留白 |
 | 发布顺序 | Chrome Web Store → GitHub Releases/latest 正式附件 → 源码构建 |
-| 当前待办 | 提交并上线商店后补充真实链接；任何提交或公开发布仍需人工确认 |
+| 当前待办 | 人工检查并确认是否公开 v1.0.0 Release；确认是否把精简 README 推送到 <code>main</code>；商店提交与上线仍需单独确认 |
 
 **本 ledger 目录结构**
 
@@ -43,6 +44,8 @@
 Pure Xiaohongshu 是面向 Chrome 的独立、开源、非官方网页体验整理扩展。它帮助有明确搜索或浏览目的的人减少推荐信息流和视觉干扰，不替代小红书，不代理账号能力，也不改变平台内容。
 
 中文公开名称固定为“纯净书：干净的小红书”，英文名称固定为“Pure Xiaohongshu”。
+
+GitHub About 等短描述应优先表达“更安静、更有目的性的使用体验”，不把 bilingual 作为项目定位。
 
 项目起点保持原意：
 
@@ -119,10 +122,11 @@ Pure Xiaohongshu 是面向 Chrome 的独立、开源、非官方网页体验整�
 2. GitHub Releases/latest 是商店不可用时的正式备用渠道。
 3. Release 正式附件名为 <code>pure-xiaohongshu-vX.Y.Z.zip</code>，并提供 <code>SHA256SUMS.txt</code>。
 4. GitHub 自动生成的 “Source code” 不是可安装扩展包。
-5. 源码构建只面向开发者；验证 / 构建使用 Node.js 20+，打包另需 PowerShell 7.6.1+；这些命令没有 npm 依赖，因此不运行 <code>npm install</code>。仅重新生成图标或商店素材需要 Python 3 与 Pillow。
-6. 标签工作流只创建 Draft Release。
-7. Chrome Web Store 上传 Draft Release 中的同一 ZIP，不重新构建。
-8. 商店默认延迟发布，公开动作必须由人工确认。
+5. 普通安装 Agent 必须下载正式 ZIP 与 <code>SHA256SUMS.txt</code>，使用 SHA-256 校验；只有校验通过后才可解压，并引导用户完成 Chrome 的人工安全确认。
+6. 源码构建只面向开发者；验证 / 构建使用 Node.js 20+，打包另需 PowerShell 7.6.1+；这些命令没有 npm 依赖，因此不运行 <code>npm install</code>。仅重新生成图标或商店素材需要 Python 3 与 Pillow。
+7. 标签工作流只创建 Draft Release。
+8. Chrome Web Store 上传 Draft Release 中的同一 ZIP，不重新构建。
+9. 商店默认延迟发布，公开动作必须由人工确认。
 
 ## 验收口径
 
@@ -140,5 +144,6 @@ Pure Xiaohongshu 是面向 Chrome 的独立、开源、非官方网页体验整�
 | 事项 | 状态 | 下一步 |
 | --- | --- | --- |
 | Chrome Web Store 真实链接 | 待提交 | 商店提交并正式上线后由人工提供并更新 README |
-| v1.0.0 对外公开 | 未授权 | 人工检查 Draft Release 后明确确认 |
+| v1.0.0 对外公开 | Draft 已创建并验收，未授权公开 | 人工检查 Draft 内容后明确确认是否公开 |
+| 精简 README 进入公开 <code>main</code> | 本地已完成，尚未 push | 在展示公开候选审计结果后获得明确 push 授权 |
 | 商店提交与发布 | 未授权 | 使用 Draft Release 同一 ZIP，人工确认提交和延迟发布 |
