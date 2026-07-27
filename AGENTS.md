@@ -47,7 +47,7 @@
 ## Git 与发布安全
 
 - 不提交 <code>dist/</code>、<code>release/</code>、<code>outputs/</code>、<code>node_modules/</code>、ZIP、CRX、PEM、key、<code>.env</code>、日志、编辑器缓存、<code>.codex/</code>、<code>.agents/</code>、<code>.impeccable/</code> 或备份目录。
-- 本地 <code>docs/context/AGENT_LEDGER.md</code> 与 <code>HUMAN_DECISION_LEDGER.md</code> 保留真实历史，但绝不直接进入公开 Git 历史；公开候选必须运行 <code>npm run public:snapshot</code>，用 <code>scripts/public-ledger-templates/</code> 中的空模板替换两本 ledger，再在隔离候选内运行 <code>npm run audit:public</code>。
+- 本地 <code>docs/context/AGENT_LEDGER.md</code> 与 <code>HUMAN_DECISION_LEDGER.md</code> 保留完整维护历史，但绝不直接进入公开 Git 历史；公开候选必须运行 <code>npm run public:snapshot</code>，用 <code>scripts/public-ledger-templates/</code> 中的公开安全版本替换两本 ledger。这些公开版本只记录已公开的工程事实、人工决定与授权边界，不得包含本地目录、迁移与备份过程、账号信息、发布凭据、完整 prompt 或其他私有执行历史。替换后必须在隔离候选内运行 <code>npm run audit:public</code>。
 - 私有工作仓库保持无 remote；公开 push 只允许从经过审计、历史边界清晰的隔离候选仓库使用显式 refspec 执行。禁止 <code>git push --all</code>、<code>--tags</code>、<code>--mirror</code> 或 <code>--follow-tags</code>。
 - 不在没有明确人工确认时 push、创建标签、创建或发布 GitHub Release、提交 Chrome Web Store。
 - 标签工作流只创建 Draft Release；人工检查后才可公开。

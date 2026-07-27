@@ -7,14 +7,14 @@
 | 更新日期 | 2026-07-27 |
 | 产品版本 | 1.0.0 |
 | 产品名称 | 中文：纯净书：干净的小红书；英文：Pure Xiaohongshu |
-| 当前阶段 | v1.0.0 Draft Release 已创建并完成回下载校验，等待人工确认公开；Chrome Web Store 待提交 |
+| 当前阶段 | v1.0.0 GitHub Release 已公开并完成匿名下载复核；Chrome Web Store 待提交 |
 | 单一用途 | 减少小红书网页版的信息流与界面干扰，让搜索、浏览与账号入口更清爽、可控 |
-| 对外短描述 | 强调更安静、更有目的性的小红书网页版体验；中文 / English 是功能，不作为 GitHub About 的核心定位 |
+| 对外短描述 | 中文：减少小红书的首页推荐、RED 短视频与直播等意外干扰，让搜索不再偏离原本计划。英文：Reduce home-feed, RED video, and Live detours so searching and opening your profile stay aligned with your plan. |
 | 运行边界 | MV3；静态站点匹配；<code>chrome.storage.sync</code>；扩展无服务器且不向开发者或第三方传输；Chrome 可按用户设置同步偏好 |
 | 功能口径 | 3 组、11 个实时开关；地球按钮切换中文 / English 层级；月亮 / 太阳按钮从按钮内触发点以面板边界同心圆揭示并保存 popup 明暗主题，键盘操作回退按钮中心；首页排布可恢复；可只隐藏账号头像并保留“我”入口和点击能力 |
 | 视觉口径 | image-2 原创横向胶囊“纯净书”字标；品牌稳态红统一为 <code>#FF2442</code>；标题、3 张独立圆角设置卡、白底状态 / 版本卡及支持项目操作位于同一滚动文档，左右与组件间保留舒适留白 |
 | 发布顺序 | Chrome Web Store → GitHub Releases/latest 正式附件 → 源码构建 |
-| 当前待办 | 人工检查并确认是否公开 v1.0.0 Release；确认是否把精简 README 推送到 <code>main</code>；商店提交与上线仍需单独确认 |
+| 当前待办 | Chrome Web Store 提交、审核与上线仍需单独人工确认；上线后补充真实商店链接 |
 
 **本 ledger 目录结构**
 
@@ -45,7 +45,9 @@ Pure Xiaohongshu 是面向 Chrome 的独立、开源、非官方网页体验整�
 
 中文公开名称固定为“纯净书：干净的小红书”，英文名称固定为“Pure Xiaohongshu”。
 
-GitHub About 等短描述应优先表达“更安静、更有目的性的使用体验”，不把 bilingual 作为项目定位。
+GitHub About 等短描述应直接说明减少首页推荐、RED 短视频与直播等意外干扰的场景价值，不把 bilingual 作为项目定位。当前英文 About 固定为：
+
+> Reduce home-feed, RED video, and Live detours so searching and opening your profile stay aligned with your plan.
 
 项目起点保持原意：
 
@@ -144,6 +146,6 @@ GitHub About 等短描述应优先表达“更安静、更有目的性的使用�
 | 事项 | 状态 | 下一步 |
 | --- | --- | --- |
 | Chrome Web Store 真实链接 | 待提交 | 商店提交并正式上线后由人工提供并更新 README |
-| v1.0.0 对外公开 | Draft 已创建并验收，未授权公开 | 人工检查 Draft 内容后明确确认是否公开 |
-| 精简 README 进入公开 <code>main</code> | 本地已完成，尚未 push | 在展示公开候选审计结果后获得明确 push 授权 |
+| v1.0.0 对外公开 | 已完成 | Release 已公开并通过匿名下载与 SHA-256 复核 |
+| 精简 README 进入公开 <code>main</code> | 已完成 | 公开 <code>main</code> 为 <code>e813e43</code>，CI 成功 |
 | 商店提交与发布 | 未授权 | 使用 Draft Release 同一 ZIP，人工确认提交和延迟发布 |

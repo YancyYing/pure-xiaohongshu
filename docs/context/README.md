@@ -4,7 +4,7 @@
 
 它保存“当前产品是什么”“自动化实际做过什么”“哪些选择由人确认”三类不同事实。它不是聊天记录、遥测系统或原始 prompt 仓库，也不会进入扩展运行包。
 
-本地 Agent / Human ledger 可以保存维护所需的真实执行与决策历史；公开 GitHub 候选必须通过 <code>npm run public:snapshot</code> 替换为 <code>scripts/public-ledger-templates/</code> 中的公开空模板。<code>PRODUCT_LEDGER.md</code> 可作为真实产品合同公开。不得直接 push 含本地真实 ledger 历史的私有工作仓库。
+本地 Agent / Human ledger 可以保存维护所需的完整执行与决策历史；公开 GitHub 候选必须通过 <code>npm run public:snapshot</code> 替换为 <code>scripts/public-ledger-templates/</code> 中的公开安全版本。公开版本记录已经公开的工程执行事实、人工决定与授权边界，但不包含本地目录、迁移与备份过程、账号信息、发布凭据、完整 prompt 或其他私有执行历史。<code>PRODUCT_LEDGER.md</code> 可作为真实产品合同公开。不得直接 push 含本地完整 ledger 历史的私有工作仓库。
 
 ## 每次任务的最小读取顺序
 
