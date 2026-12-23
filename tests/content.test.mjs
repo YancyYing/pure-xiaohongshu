@@ -58,6 +58,8 @@ function createContentHarness(pathname = "/explore") {
   const elements = new Map();
   const document = {
     elements,
+    events: new Map(),
+    addEventListener(name, fn) { this.events.set(name, fn); },
     layoutReads: 0,
     head: null,
     documentElement: null,
@@ -88,6 +90,7 @@ function createContentHarness(pathname = "/explore") {
   const storageListeners = [];
   const resizeEvents = [];
   const mutationObservers = [];
+  const messages = [];
 
   class FakeEvent {
     constructor(type) {
@@ -104,6 +107,7 @@ function createContentHarness(pathname = "/explore") {
     hideRedVideoSidebar: true,
     hideLiveSidebar: true,
     hideMessagesSidebar: true,
+    hideMessageBadge: false,
     hideAccountAvatar: true,
     hideSearchDiscovery: true,
     hideSuggestedSearches: true,
@@ -120,11 +124,12 @@ function createContentHarness(pathname = "/explore") {
         this.callback = callback;
         mutationObservers.push(this);
       }
-      observe() {}
-      disconnect() {}
+      targets = new Map();
+      observe(target, options) { this.targets.set(target, options); }
+      disconnect() { this.targets.clear(); }
     },
     chrome: {
-      runtime: { lastError: null },
+      runtime: { lastError: null, id: "extension", onMessage: { addListener(fn) { messages.push(fn); } } },
       storage: {
         sync: {
           get(_keys, callback) {
@@ -191,16 +196,180 @@ function createContentHarness(pathname = "/explore") {
   vm.runInNewContext(rulesSource, sandbox);
   vm.runInNewContext(mainSource, sandbox);
 
-  return { sandbox, document, store, storageListeners, resizeEvents, animationFrames, timers, mutationObservers };
+  function pageAction(action, id = "extension") {
+    let result;
+    messages[0]({ type: sandbox.PureXHSSettings.PAGE_MESSAGE, action }, { id }, (response) => { result = response.pausedHere; });
+    return result;
+  }
+  return { sandbox, document, store, storageListeners, resizeEvents, animationFrames, timers, mutationObservers, pageAction };
 }
 
-test("registry owns 11 independent styles with exact behavior selectors", () => {
+test("page pause is scoped, reversible and resumes the latest preferences on SPA navigation", () => {
+  const { sandbox, document, pageAction } = createContentHarness();
+  const active = () => [...document.elements.keys()].filter((id) => id.startsWith("pure-xhs-style-"));
+  assert.equal(pageAction("pause", "other"), undefined);
+  assert.equal(pageAction("status"), false);
+  assert.equal(pageAction("pause"), true);
+  assert.equal(active().length, 0);
+  assert.ok(document.getElementById("legacy-cleanup-style"));
+  sandbox.PureXHSLifecycle.applySettings({ hideLiveSidebar: false, textOnly: true });
+  assert.equal(active().length, 0);
+  assert.equal(pageAction("status"), true);
+  sandbox.history.pushState({}, "", "/search_result_ai");
+  assert.equal(pageAction("status"), false);
+  assert.ok(active().includes("pure-xhs-style-text-only"));
+  assert.ok(!active().includes("pure-xhs-style-hide-live-sidebar"));
+  assert.equal(pageAction("pause"), true);
+  assert.equal(pageAction("resume"), false);
+  assert.ok(active().includes("pure-xhs-style-text-only"));
+});
+
+test("text mode leaves opened media visible without erasing the global switch", () => {
+  const { sandbox, document } = createContentHarness("/search_result_ai");
+  const { applySettings, getSettings } = sandbox.PureXHSLifecycle;
+  applySettings({ hideGlobalImages: true, textOnly: true });
+  assert.equal(document.getElementById("pure-xhs-style-hide-global-images"), null);
+  assert.equal(getSettings().hideGlobalImages, true);
+  const text = document.getElementById("pure-xhs-style-text-only").textContent;
+  assert.match(text, /\.note-detail-mask/);
+  assert.match(text, /查看笔记/);
+  assert.doesNotMatch(text, /blur\(/);
+  applySettings({ ...getSettings(), textOnly: false });
+  assert.ok(document.getElementById("pure-xhs-style-hide-global-images"));
+  assert.equal(document.getElementById("pure-xhs-style-text-only"), null);
+});
+
+test("search-only focuses a usable native field once, releases it on exit and tolerates missing inputs", () => {
+  const { sandbox, document, animationFrames, mutationObservers } = createContentHarness();
+  const box = {
+    isConnected: true, setAttribute() { this.marked = true; }, removeAttribute() { this.marked = false; },
+    getBoundingClientRect() { return { width: 200, height: 48 }; }
+  };
+  const input = { ...box, closest() { return box; }, focus() { this.focuses = (this.focuses || 0) + 1; } };
+  const hidden = { ...input, getBoundingClientRect() { return { width: 0, height: 0 }; } };
+  const nodes = [hidden];
+  document.querySelectorAll = (selector) => selector.includes("#search-input") ? nodes : [];
+  sandbox.getComputedStyle = () => ({ visibility: "visible", opacity: "1" });
+  sandbox.PureXHSLifecycle.applySettings({ searchOnly: true });
+  animationFrames.shift()();
+  assert.equal(document.getElementById("pure-xhs-style-search-only"), null);
+  nodes.push(input);
+  mutationObservers[0].callback();
+  animationFrames.shift()();
+  assert.equal(input.focuses, 1);
+  assert.equal(hidden.focuses, undefined);
+  assert.ok(box.marked);
+  sandbox.dispatchEvent(new sandbox.Event("resize"));
+  animationFrames.shift()();
+  assert.equal(input.focuses, 1);
+  sandbox.history.pushState({}, "", "/explore/example");
+  assert.equal(box.marked, false);
+  assert.equal(document.getElementById("pure-xhs-style-search-only"), null);
+});
+
+test("search-only follows delayed visibility and replaced inputs without focusing again", () => {
+  const { sandbox, document, animationFrames, mutationObservers } = createContentHarness();
+  const parent = { opacity: 0 };
+  function makeField(wrapper) {
+    const box = {
+      isConnected: true,
+      parentElement: wrapper,
+      setAttribute() { this.marked = true; },
+      removeAttribute() { this.marked = false; }
+    };
+    return {
+      isConnected: true,
+      parentElement: box,
+      closest() { return box; },
+      focusCount: 0,
+      focus() { this.focusCount++; },
+      checkVisibility(options) { return !options.checkOpacity || wrapper.opacity > 0; },
+      getBoundingClientRect() { return { width: 300, height: 44 }; }
+    };
+  }
+  const hidden = makeField(parent);
+  const later = makeField({ opacity: 1 });
+  later.readOnly = true;
+  const fields = [hidden, later];
+  document.querySelectorAll = (selector) => selector.includes("#search-input") ? fields : [];
+  sandbox.getComputedStyle = () => ({ visibility: "visible", opacity: "1" });
+  sandbox.PureXHSLifecycle.applySettings({ searchOnly: true });
+  animationFrames.shift()();
+  const [dom, visibility] = mutationObservers;
+  assert.equal(document.getElementById("pure-xhs-style-search-only"), null);
+  assert.ok(visibility.targets.get(parent).attributeFilter.includes("style"));
+  assert.ok(visibility.targets.get(later).attributeFilter.includes("readonly"));
+  assert.ok(!visibility.targets.has(document), "no document-wide attribute observation");
+  document.events.get("transitionend")({ target: {} });
+  assert.equal(animationFrames.length, 0, "ignore unrelated animations");
+  parent.opacity = 1;
+  parent.clientHeight = 0;
+  sandbox.getComputedStyle = (el) => ({ visibility: "visible", opacity: "1", overflowY: el === parent ? "hidden" : "visible" });
+  document.events.get("transitionend")({ target: parent });
+  animationFrames.shift()();
+  assert.equal(hidden.focusCount, 0, "do not use a collapsed header");
+  later.readOnly = false;
+  visibility.callback();
+  visibility.callback();
+  assert.equal(animationFrames.length, 1);
+  animationFrames.shift()();
+  assert.equal(hidden.focusCount, 0);
+  assert.equal(later.focusCount, 1);
+  assert.equal(later.parentElement.marked, true);
+  later.isConnected = false;
+  fields.pop();
+  parent.clientHeight = 48;
+  dom.callback([]);
+  animationFrames.shift()();
+  assert.equal(later.parentElement.marked, false);
+  assert.equal(hidden.parentElement.marked, true);
+  assert.equal(hidden.focusCount, 0, "layout changes must not steal focus");
+  sandbox.history.pushState({}, "", "/search_result_ai");
+  assert.equal(visibility.targets.size, 0);
+  assert.equal(hidden.parentElement.marked, false);
+});
+
+test("text-only keeps the native cover link for missing, zero-height or not-yet-loaded titles", () => {
+  const { sandbox, document, mutationObservers } = createContentHarness("/search_result_ai");
+  let watcher;
+  sandbox.ResizeObserver = class {
+    constructor(fn) { this.fn = fn; watcher = this; }
+    targets = new Set();
+    observe(target) { this.targets.add(target); }
+    disconnect() { this.targets.clear(); }
+    size(target, height) { this.fn([{ target, contentRect: { width: 120, height } }], this); }
+  };
+  const empty = {
+    toggleAttribute(key, value) { this[key] = value; },
+    removeAttribute(key) { delete this[key]; }
+  };
+  const marker = "data-pure-xhs-empty-title";
+  const incoming = { ...empty, nodeType: 1, matches: (selector) => selector.includes("a.title") };
+  document.querySelectorAll = (selector) => selector.includes(marker) ? [empty, incoming] : [empty];
+  sandbox.PureXHSLifecycle.applySettings({ textOnly: true });
+  const css = document.getElementById("pure-xhs-style-text-only").textContent;
+  assert.match(css, /a\.title\[href\].*\[data-pure-xhs-empty-title\].*a\.cover/);
+  assert.ok(watcher.targets.has(empty));
+  watcher.size(empty, 0);
+  assert.equal(empty[marker], true);
+  watcher.size(empty, 18);
+  assert.equal(empty[marker], false);
+  mutationObservers[0].callback([{ addedNodes: [incoming] }]);
+  assert.ok(watcher.targets.has(incoming));
+  watcher.size(incoming, 0);
+  assert.equal(incoming[marker], true);
+  sandbox.PureXHSLifecycle.applySettings({ textOnly: false });
+  assert.equal(watcher.targets.size, 0);
+  assert.equal(incoming[marker], undefined);
+});
+
+test("registry owns 12 independent styles with exact behavior selectors", () => {
   const harness = createContentHarness();
   const rules = Array.from(harness.sandbox.PureXHSRuleRegistry.RULES);
   const map = Object.fromEntries(rules.map((rule) => [rule.key, rule]));
 
-  assert.equal(rules.length, 11);
-  assert.equal(new Set(rules.map((rule) => rule.styleId)).size, 11);
+  assert.equal(rules.length, 12);
+  assert.equal(new Set(rules.map((rule) => rule.styleId)).size, 12);
   assert.ok(rules.every((rule) => rule.styleId.startsWith("pure-xhs-")));
   assert.match(map.hideAccountAvatar.cssText, /visibility: hidden/);
   assert.doesNotMatch(map.hideAccountAvatar.cssText, /display: none/);
@@ -228,6 +397,78 @@ test("registry owns 11 independent styles with exact behavior selectors", () => 
   ]) {
     assert.ok(map.hideAskDiandian.cssText.includes(selector));
   }
+});
+
+test("sidebar controls remove their own row without hiding chat or unrelated links", () => {
+  const { sandbox, document } = createContentHarness();
+  const routes = {
+    hideDiandianSidebar: "/ai_chat",
+    hideRedVideoSidebar: "/red_video",
+    hideLiveSidebar: "/livelist",
+    hideMessagesSidebar: "/notification"
+  };
+  const rules = sandbox.PureXHSRuleRegistry.RULES.filter(({ key }) => key in routes);
+  for (const rule of rules) {
+    const path = routes[rule.key];
+    assert.ok(rule.cssText.includes('.channel-list-content > .popover-container:has(> .popover-trigger > li > a:is([href="' + path + '"]'));
+    assert.ok(rule.cssText.includes('[href^="' + path + '?"]'));
+    assert.doesNotMatch(rule.cssText, /href[^\]]*"\/chat|^a\[href/m);
+    sandbox.PureXHSLifecycle.applySettings({ [rule.key]: false });
+    for (const candidate of rules) {
+      assert.equal(Boolean(document.getElementById(candidate.styleId)), rule !== candidate);
+    }
+  }
+});
+
+test("search cleanup follows the existing Ask preference independently of sidebar cleanup", () => {
+  const { sandbox, document, animationFrames, resizeEvents } = createContentHarness("/search_result_ai");
+  const ask = "pure-xhs-style-hide-ask-diandian";
+  const side = "pure-xhs-style-hide-diandian-sidebar";
+  const css = document.getElementById(ask).textContent;
+  for (const suffix of ["#ask_diandian", "~ .ai-chat-section-divider", "~ .ai-chat-section {"]) {
+    assert.ok(css.includes(".ai-feeds-page > .search-layout-wrapper " + suffix));
+  }
+  assert.doesNotMatch(css, /feeds-container|note-item|^\.ai-chat-section/m);
+  document.querySelector = (selector) => selector.endsWith("~ .ai-chat-section") ? {} : null;
+  sandbox.PureXHSLifecycle.applySettings({ hideAskDiandian: false });
+  assert.equal(document.getElementById(ask), null);
+  assert.ok(document.getElementById(side));
+  animationFrames.shift()();
+  sandbox.PureXHSLifecycle.applySettings({ hideDiandianSidebar: false });
+  assert.ok(document.getElementById(ask));
+  assert.equal(document.getElementById(side), null);
+  animationFrames.shift()();
+  assert.equal(resizeEvents.length, 2);
+  sandbox.PureXHSLifecycle.applySettings({ hideLiveSidebar: false });
+  assert.equal(animationFrames.length, 0);
+});
+
+test("changing Ask outside split search does not force page layout", () => {
+  const { sandbox, animationFrames, resizeEvents } = createContentHarness("/ai_chat");
+  sandbox.PureXHSLifecycle.applySettings({ hideAskDiandian: false });
+  assert.equal(animationFrames.length, 0);
+  assert.equal(resizeEvents.length, 0);
+});
+
+test("inline search summary cleanup is scoped to the card and leaves the filter container alone", () => {
+  const { sandbox, document } = createContentHarness("/search_result_ai");
+  const id = "pure-xhs-style-hide-ask-diandian";
+  const css = document.getElementById(id).textContent;
+  assert.ok(css.includes(".ai-feeds-page > .search-layout-wrapper .search-layout__middle > .xhs-ai-message-card,"));
+  assert.doesNotMatch(css, /\.search-layout__middle\s*[,\{]|tag-search-sticky-ai|\.reds-sticky-box/);
+  sandbox.PureXHSLifecycle.applySettings({ hideAskDiandian: false });
+  assert.equal(document.getElementById(id), null);
+});
+
+test("only collapsed avatar-only links get a non-intercepting profile label", () => {
+  const { sandbox, document } = createContentHarness("/search_result_ai");
+  const id = "pure-xhs-style-hide-account-avatar";
+  const css = document.getElementById(id).textContent;
+  assert.match(css, /\.side-bar-collapse .*:has\(> \.reds-avatar:only-child\)::after/);
+  assert.ok(css.includes('content: "我"') && css.includes('content: "Me"'));
+  assert.ok(css.includes("pointer-events: none"));
+  sandbox.PureXHSLifecycle.applySettings({ hideAccountAvatar: false });
+  assert.equal(document.getElementById(id), null);
 });
 
 test("document_start applies defaults and never removes unrelated styles", () => {

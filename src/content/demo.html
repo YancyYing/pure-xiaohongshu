@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>纯净书 · 新手教程 / Pure Xiaohongshu · Quick tour</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+      font: 16px/1.65 system-ui, -apple-system, sans-serif; color: #22242a; background: #f6f6f8; }
+    main { max-width: 32em; margin: 24px; text-align: center; text-wrap: balance; }
+    .brand { color: #c71b35; font-size: 14px; font-weight: 650; }
+    h1 { font-size: clamp(20px, 4vw, 28px); line-height: 1.35; margin: 18px 0 12px; }
+    p { margin: 10px 0; color: #5b606a; }
+    @media (prefers-color-scheme: dark) {
+      body { color: #fff; background: #17181b; }
+      .brand { color: #ff899b; }
+      p { color: #c1c3ca; }
+    }
+  </style>
+  <script defer src="../shared/settings.js"></script>
+  <script defer src="rules.js"></script>
+  <script defer src="guide.js"></script>
+</head>
+<body>
+  <main aria-live="polite">
+    <div class="brand">纯净书 · 新手教程</div>
+    <section id="intro">
+      <h1>打开工具栏里的「纯净书」开始演示</h1>
+      <p>跟着页面提示，在扩展面板里依次整理边栏、搜索和首页。无需登录，练习不会改动设置。</p>
+      <p lang="en">Open Pure Xiaohongshu in your Chrome toolbar to try sidebar, search and home layouts. This local demo needs no sign-in and leaves your settings intact.</p>
+    </section>
+    <section id="ended" hidden>
+      <h1>演示已结束，设置保持原样</h1>
+      <p>可以关闭此页了。下次打开小红书，在扩展面板里选择要隐藏的内容即可。</p>
+      <p lang="en">The tour is over. Your settings are unchanged. You can close this tab and choose what to hide when you open Xiaohongshu.</p>
+    </section>
+  </main>
+</body>
+</html>

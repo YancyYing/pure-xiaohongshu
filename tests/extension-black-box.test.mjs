@@ -32,12 +32,15 @@ test("build output is an allowlisted runtime-only MV3 tree", async () => {
     "icons/icon32.png",
     "icons/icon48.png",
     "manifest.json",
+    "src/content/demo.html",
+    "src/content/guide.js",
     "src/content/main.js",
     "src/content/rules.js",
     "src/popup/popup.css",
     "src/popup/popup.html",
     "src/popup/popup.js",
-    "src/shared/settings.js"
+    "src/shared/settings.js",
+    "src/tour-launcher.js"
   ]);
   assert.ok(!files.some((file) => file.startsWith("tests/") || file.startsWith("scripts/") || file === "package.json"));
 
@@ -51,4 +54,16 @@ test("source verifier passes the clean-room runtime contract", async () => {
   const previousExitCode = process.exitCode;
   await import(`${pathToFileURL(path.join(root, "scripts/verify-extension.mjs")).href}?black-box-test=1`);
   assert.equal(process.exitCode, previousExitCode);
+});
+
+test("the standalone guide uses the shared display rules and contains no replica controls or remote resources", async () => {
+  const html = await readFile(path.join(root, "src/content/demo.html"), "utf8");
+  const scripts = Array.from(html.matchAll(/<script defer src="([^"]+)"><\/script>/g), match => match[1]);
+  assert.deepEqual(scripts, ["../shared/settings.js", "rules.js", "guide.js"]);
+  assert.doesNotMatch(html, /<(?:a|button|input|select|textarea|form|iframe|object|embed)\b/i);
+  assert.doesNotMatch(html, /(?:https?:|\bsrc=["']\/\/|\bon\w+=|\bcontenteditable\b)/i);
+  assert.match(html, /id="ended" hidden/);
+  const manifest = JSON.parse(await readFile(path.join(root, "manifest.json"), "utf8"));
+  assert.equal(manifest.web_accessible_resources, undefined);
+  assert.deepEqual(manifest.content_scripts[0].matches, ["https://www.xiaohongshu.com/*"]);
 });

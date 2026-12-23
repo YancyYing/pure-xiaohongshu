@@ -38,12 +38,9 @@ keys/
 .DS_Store
 Thumbs.db
 
-# Local agent and design-tool state
-.codex/
-.agents/
-.impeccable/
-.claude/
-.cursor/
-.continue/
-.workbuddy/
-.aider*
+# Local tool directories
+.*/
+!.github/
+
+# PowerShell startup cache
+StartupProfileData-*

@@ -1,14 +1,14 @@
 (function initializePureXHSSettings(global) {
   "use strict";
 
-  const SCHEMA_VERSION = 3;
+  const SCHEMA_VERSION = 4;
   const UI_LANGUAGES = Object.freeze(["zh", "en"]);
   const UI_THEMES = Object.freeze(["light", "dark"]);
 
   const GROUPS = Object.freeze([
-    Object.freeze({ id: "home", titleZh: "主页", titleEn: "Home" }),
+    Object.freeze({ id: "home", titleZh: "浏览", titleEn: "Browsing" }),
     Object.freeze({ id: "sidebar", titleZh: "边栏", titleEn: "Sidebar" }),
-    Object.freeze({ id: "search", titleZh: "搜索框屏蔽", titleEn: "Search blocking" })
+    Object.freeze({ id: "search", titleZh: "搜索", titleEn: "Search" })
   ]);
 
   const SETTING_DEFINITIONS = Object.freeze([
@@ -18,6 +18,7 @@
     Object.freeze({ key: "hideRedVideoSidebar", group: "sidebar", defaultValue: true }),
     Object.freeze({ key: "hideLiveSidebar", group: "sidebar", defaultValue: true }),
     Object.freeze({ key: "hideMessagesSidebar", group: "sidebar", defaultValue: true }),
+    Object.freeze({ key: "hideMessageBadge", group: "sidebar", defaultValue: false }),
     Object.freeze({ key: "hideAccountAvatar", group: "sidebar", defaultValue: true }),
     Object.freeze({ key: "hideSearchDiscovery", group: "search", defaultValue: true }),
     Object.freeze({ key: "hideSuggestedSearches", group: "search", defaultValue: true }),
@@ -34,6 +35,10 @@
   });
 
   const SETTING_KEYS = Object.freeze(SETTING_DEFINITIONS.map((definition) => definition.key));
+  const MODE_KEYS = Object.freeze(["searchOnly", "textOnly"]);
+  const BOOLEAN_KEYS = Object.freeze([...SETTING_KEYS, ...MODE_KEYS]);
+  const PAGE_MESSAGE = "pure-xhs:page-pause";
+  const GUIDE_MESSAGE = "pure-xhs:guide";
   const LEGACY_STORAGE_KEYS = Object.freeze(
     Array.from(new Set(Object.values(LEGACY_KEYS).flat()))
   );
@@ -44,7 +49,7 @@
         settings[definition.key] = definition.defaultValue;
         return settings;
       },
-      { schemaVersion: SCHEMA_VERSION, uiLanguage: "zh", uiTheme: "light" }
+      { schemaVersion: SCHEMA_VERSION, uiLanguage: "zh", uiTheme: "light", searchOnly: false, textOnly: false }
     )
   );
 
@@ -78,6 +83,9 @@
     for (const definition of SETTING_DEFINITIONS) {
       migrated[definition.key] = resolveBoolean(raw, definition);
     }
+    for (const key of MODE_KEYS) {
+      migrated[key] = raw[key] === true;
+    }
 
     return migrated;
   }
@@ -93,7 +101,7 @@
       return true;
     }
 
-    for (const key of SETTING_KEYS) {
+    for (const key of BOOLEAN_KEYS) {
       if (raw[key] !== migratedSettings[key]) {
         return true;
       }
@@ -172,7 +180,7 @@
         continue;
       }
 
-      if (!SETTING_KEYS.includes(key)) {
+      if (!BOOLEAN_KEYS.includes(key)) {
         throw new TypeError(`Unknown setting: ${key}`);
       }
       if (typeof value !== "boolean") {
@@ -190,6 +198,62 @@
     return validated;
   }
 
+  // A pause is local to this Chrome profile. Never sync it or take a snapshot
+  // of preferences. A new page can recover the deadline even after a restart.
+  async function setPauseMinutes(minutes) {
+    if (![0, 10, 30].includes(minutes)) {
+      throw new RangeError("Invalid pause duration.");
+    }
+    const pauseUntil = minutes ? Date.now() + minutes * 60000 : 0;
+    if (pauseUntil) {
+      await global.chrome.storage.local.set({ pauseUntil });
+    } else {
+      await global.chrome.storage.local.remove("pauseUntil");
+    }
+    return pauseUntil;
+  }
+
+  function watchPause(onChange) {
+    const storage = global.chrome?.storage;
+    if (!storage?.local) return;
+    let revision = 0;
+    let deadline = 0;
+    let timer;
+    function update(value) {
+      global.clearTimeout(timer);
+      const remaining = value - Date.now();
+      const next = Number.isSafeInteger(value) && remaining > 0 && remaining <= 1800000 ? value : 0;
+      if (next) timer = global.setTimeout(checkTime, remaining);
+      if (next !== deadline) {
+        deadline = next;
+        onChange(next);
+      }
+    }
+    function checkTime() {
+      // Leave expired values inert. Removing one here could erase a newer
+      // pause started in another tab while this renderer was suspended.
+      update(deadline);
+    }
+    async function read() {
+      const request = ++revision;
+      try {
+        const result = await storage.local.get("pauseUntil");
+        if (request === revision) update(result.pauseUntil);
+      } catch {
+        checkTime();
+      }
+    }
+    storage.onChanged.addListener((changes, areaName) => {
+      if (areaName !== "local" || !changes.pauseUntil) return;
+      revision++;
+      update(changes.pauseUntil.newValue);
+    });
+    global.addEventListener("focus", checkTime);
+    global.addEventListener("pageshow", () => { checkTime(); void read(); });
+    global.document.addEventListener("visibilitychange", checkTime);
+    void read();
+  }
+
   global.PureXHSSettings = Object.freeze({
     SCHEMA_VERSION,
     UI_LANGUAGES,
@@ -197,6 +261,10 @@
     GROUPS,
     SETTING_DEFINITIONS,
     SETTING_KEYS,
+    MODE_KEYS,
+    BOOLEAN_KEYS,
+    PAGE_MESSAGE,
+    GUIDE_MESSAGE,
     LEGACY_KEYS,
     LEGACY_STORAGE_KEYS,
     DEFAULTS,
@@ -204,6 +272,8 @@
     migrationIsRequired,
     load,
     save,
+    setPauseMinutes,
+    watchPause,
     validatePatch
   });
 })(globalThis);

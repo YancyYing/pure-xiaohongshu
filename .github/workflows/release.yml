@@ -79,7 +79,7 @@ jobs:
             exit 1
           fi
 
-          if grep -Eiq '(^|/)(_metadata|\.git|node_modules|\.codex|\.agents|\.impeccable|key|keys)(/|$)|(^|/)\.env($|\.)|(^|/)[^/]*\.(pem|key|crx|zip)$' "$FILES"; then
+          if grep -Eiq '(^|/)(_metadata|\.[^/]*|node_modules|key|keys)(/|$)|(^|/)\.env($|\.)|(^|/)[^/]*\.(pem|key|crx|zip)$' "$FILES"; then
             echo "ZIP contains a forbidden identity, secret, build, or local-state file." >&2
             exit 1
           fi

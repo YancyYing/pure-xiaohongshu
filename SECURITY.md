@@ -6,14 +6,14 @@ Security fixes are provided for the latest published release line. Users should 
 
 | Version | Supported |
 | --- | --- |
-| 1.0.x | Yes |
+| 1.1.x | Yes |
 | Earlier versions | No |
 
 ## Report a vulnerability
 
 Please do not open a public issue for a suspected vulnerability.
 
-1. Open a [private GitHub security advisory](https://github.com/BeiningYing/pure-xiaohongshu/security/advisories/new).
+1. Open a [private GitHub security advisory](https://github.com/YancyYing/pure-xiaohongshu/security/advisories/new).
 2. Include the affected version, impact, reproduction steps, and any proof of concept.
 3. Remove personal data, account credentials, cookies, and private page content from the report.
 
